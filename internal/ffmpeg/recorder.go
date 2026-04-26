@@ -305,14 +305,23 @@ func (r *Recording) Start() error {
 		r.Active = false
 		r.mu.Unlock()
 		if stderrBuf.Len() > 0 {
-			errMsg := extractFFmpegError(stderrBuf.String())
-			setStreamError(r.Stream, errMsg)
-			log.Error().
-				Str("recording_id", r.ID).
-				Str("stream", r.Stream).
-				Str("error", errMsg).
-				Str("ffmpeg_stderr", stderrBuf.String()).
-				Msg("[recording] ffmpeg exited with output")
+			stderr := stderrBuf.String()
+			// ffmpeg prints this to stderr on clean SIGINT shutdown — not a real error
+			if strings.Contains(stderr, "Exiting normally, received signal") {
+				log.Debug().
+					Str("recording_id", r.ID).
+					Str("stream", r.Stream).
+					Msg("[recording] ffmpeg exited cleanly on signal")
+			} else {
+				errMsg := extractFFmpegError(stderr)
+				setStreamError(r.Stream, errMsg)
+				log.Error().
+					Str("recording_id", r.ID).
+					Str("stream", r.Stream).
+					Str("error", errMsg).
+					Str("ffmpeg_stderr", stderr).
+					Msg("[recording] ffmpeg exited with output")
+			}
 		} else {
 			log.Debug().
 				Str("recording_id", r.ID).
