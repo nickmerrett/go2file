@@ -132,7 +132,8 @@ func (sr *SegmentedRecording) startNextSegment() error {
 	// Create new segment config
 	segmentConfig := sr.Config
 	segmentConfig.Filename = segmentPath
-	segmentConfig.Duration = 0 // Let segment manager handle duration
+	segmentConfig.Duration = 0       // Let segment manager handle duration
+	segmentConfig.ManagedSegment = true // Prevents Recording.Start() from also adding -f segment
 
 	// Create and start new segment recording
 	segmentID := fmt.Sprintf("%s_seg%d", sr.ID, sr.currentSegment)

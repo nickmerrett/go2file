@@ -82,11 +82,14 @@ func extractFFmpegError(stderr string) string {
 }
 
 type RecordConfig struct {
-	Filename string        `json:"filename"`
-	Format   string        `json:"format,omitempty"`
-	Duration time.Duration `json:"duration,omitempty"`
-	Video    string        `json:"video,omitempty"`
-	Audio    string        `json:"audio,omitempty"`
+	Filename  string        `json:"filename"`
+	Format    string        `json:"format,omitempty"`
+	Duration  time.Duration `json:"duration,omitempty"`
+	Video     string        `json:"video,omitempty"`
+	Audio     string        `json:"audio,omitempty"`
+	// ManagedSegment prevents Recording.Start() from adding the ffmpeg -f segment
+	// muxer when rotation is already handled externally by SegmentedRecording.
+	ManagedSegment bool `json:"-"`
 }
 
 type Recording struct {
@@ -232,9 +235,11 @@ func (r *Recording) Start() error {
 		}
 	}
 	
-	// Add segmentation parameters if enabled
+	// Add segmentation parameters if enabled.
+	// ManagedSegment means SegmentedRecording is handling rotation externally — skip
+	// the ffmpeg -f segment muxer to prevent both mechanisms from firing simultaneously.
 	streamConfig := GetStreamRecordingConfig(r.Stream)
-	if streamConfig.EnableSegments != nil && *streamConfig.EnableSegments {
+	if !r.Config.ManagedSegment && streamConfig.EnableSegments != nil && *streamConfig.EnableSegments {
 		// Use FFmpeg segment muxer for automatic file splitting
 		segmentTime := int(streamConfig.SegmentDuration.Seconds())
 		if segmentTime <= 0 {
