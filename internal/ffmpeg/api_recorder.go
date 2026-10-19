@@ -197,6 +197,36 @@ func handleStopRecording(w http.ResponseWriter, r *http.Request, query url.Value
 	json.NewEncoder(w).Encode(map[string]string{"status": "stopped"})
 }
 
+func apiRecordStorage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "GET" {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	files, err := findRecordingFiles(GlobalRecordingConfig.BasePath)
+	if err != nil {
+		http.Error(w, fmt.Sprintf("Failed to scan recordings: %v", err), http.StatusInternalServerError)
+		return
+	}
+
+	type StreamStorage struct {
+		SizeBytes int64  `json:"size_bytes"`
+		FileCount int    `json:"file_count"`
+	}
+
+	summary := make(map[string]*StreamStorage)
+	for _, f := range files {
+		if s, ok := summary[f.Stream]; ok {
+			s.SizeBytes += f.Size
+			s.FileCount++
+		} else {
+			summary[f.Stream] = &StreamStorage{SizeBytes: f.Size, FileCount: 1}
+		}
+	}
+
+	api.ResponseJSON(w, summary)
+}
+
 func apiRecordErrors(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)

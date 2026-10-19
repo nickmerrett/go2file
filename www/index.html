@@ -88,6 +88,13 @@
             window.location.href = `${url}&mode=${mode}`;
         });
 
+    function fmtBytes(bytes) {
+        if (bytes >= 1e12) return (bytes / 1e12).toFixed(1) + ' TB';
+        if (bytes >= 1e9)  return (bytes / 1e9).toFixed(1) + ' GB';
+        if (bytes >= 1e6)  return (bytes / 1e6).toFixed(0) + ' MB';
+        return (bytes / 1e3).toFixed(0) + ' KB';
+    }
+
     const tbody = document.getElementById('streams');
     tbody.addEventListener('click', async ev => {
         const action = ev.target.dataset.action;
@@ -163,7 +170,8 @@
             fetch(new URL('api/record/configured', location.href), {cache: 'no-cache'}).then(r => r.json()).catch(() => []),
             fetch(new URL('api/record', location.href), {cache: 'no-cache'}).then(r => r.json()).catch(() => ({})),
             fetch(new URL('api/record/errors', location.href), {cache: 'no-cache'}).then(r => r.json()).catch(() => ({})),
-        ]).then(([streamsData, recordingNames, activeRecordings, recordingErrors]) => {
+            fetch(new URL('api/record/storage', location.href), {cache: 'no-cache'}).then(r => r.json()).catch(() => ({})),
+        ]).then(([streamsData, recordingNames, activeRecordings, recordingErrors, storageByStream]) => {
             // Build set of stream names with an active recording process
             const activeRecordingStreams = new Set(
                 Object.values(activeRecordings || {}).map(r => r.stream || r.Stream).filter(Boolean)
@@ -243,9 +251,14 @@
                     links.push(`<a href="#" data-name="${src}">delete</a>`);
                 }
 
+                const storage = storageByStream && storageByStream[name];
+                const storageStr = storage
+                    ? `<br><small style="color:#888;font-weight:normal">${fmtBytes(storage.size_bytes)} · ${storage.file_count} file${storage.file_count !== 1 ? 's' : ''}</small>`
+                    : '';
+
                 const checkboxCell = isLive
-                    ? `<label><input type="checkbox" name="${name}" ${isChecked}>${name}${badge}</label>`
-                    : `<label style="color:#999">${name}${badge}</label>`;
+                    ? `<label><input type="checkbox" name="${name}" ${isChecked}>${name}${badge}${storageStr}</label>`
+                    : `<label style="color:#999">${name}${badge}${storageStr}</label>`;
 
                 tr.innerHTML =
                     `<td>${checkboxCell}</td>` +

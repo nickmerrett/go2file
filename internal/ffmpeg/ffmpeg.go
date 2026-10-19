@@ -60,6 +60,7 @@ func Init() {
 	api.HandleFunc("api/record/watchdog", apiWatchdog)
 	api.HandleFunc("api/record/configured", apiRecordConfigured)
 	api.HandleFunc("api/record/errors", apiRecordErrors)
+	api.HandleFunc("api/record/storage", apiRecordStorage)
 	api.HandleFunc("api/record/watchdog/reset", apiWatchdogReset)
 	api.HandleFunc("api/recordings", apiRecordings)
 	api.HandleFunc("api/schedule", apiScheduler)
