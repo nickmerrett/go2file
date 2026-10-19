@@ -4,11 +4,17 @@
 go2rtc.yaml
 go2rtc.json
 
+go2rtc
 go2rtc_freebsd*
 go2rtc_linux*
 go2rtc_mac*
 go2rtc_win*
+*.tar
 
 0_test.go
 
 .DS_Store
+
+# Agent notes
+CLAUDE.md
+CLAUDE_*.md
