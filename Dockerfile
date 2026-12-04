@@ -6,7 +6,7 @@ ARG GO_VERSION="1.26"
 
 
 # 1. Build go2rtc binary
-FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-alpine AS build
+FROM --platform=$BUILDPLATFORM docker.io/library/golang:${GO_VERSION}-alpine AS build
 ARG TARGETPLATFORM
 ARG TARGETOS
 ARG TARGETARCH
@@ -27,7 +27,7 @@ RUN --mount=type=cache,target=/root/.cache/go-build CGO_ENABLED=0 go build -ldfl
 
 
 # 2. Final image
-FROM python:${PYTHON_VERSION}-alpine AS base
+FROM docker.io/library/python:${PYTHON_VERSION}-alpine AS base
 
 # Install ffmpeg, tini (for signal handling),
 # and other common tools for the echo source.
